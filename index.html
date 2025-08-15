@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leadership Influence Mapper</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f0515;
+            --panel-bg: rgba(255, 255, 255, 0.04);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-color: #e0e0e0;
+            --text-muted: rgba(255, 255, 255, 0.6);
+            --accent-color: #ffb3b3;
+            --brand-color: #500000;
+            --success-color: #2ecc71;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(ellipse at top, #0f0515 0%, #1a0a1a 30%, #2d1b2e 70%, #0f0515 100%);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .main-title {
+            font-size: clamp(28px, 5vw, 42px);
+            font-weight: 600;
+            background: linear-gradient(135deg, #ffffff, var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .main-subtitle {
+            font-size: 18px;
+            color: var(--text-muted);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeInUp 0.5s; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .scenario-selection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .scenario-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .scenario-card:hover {
+            transform: translateY(-5px);
+            background: rgba(80, 0, 0, 0.3);
+            border-color: var(--accent-color);
+        }
+        .scenario-card h3 { color: var(--accent-color); margin-bottom: 0.5rem; }
+
+        .phase-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: rgba(80, 0, 0, 0.2);
+            border-radius: 16px;
+        }
+        .phase-title { font-size: 1.5rem; font-weight: 600; color: #fff; }
+        .phase-description { color: var(--text-muted); }
+
+        .mapper-container {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 2rem;
+            background: var(--panel-bg);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .stakeholder-lineup {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .stakeholder-profile {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .stakeholder-profile:hover {
+            background: rgba(80, 0, 0, 0.2);
+        }
+        .stakeholder-profile.active {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(255, 179, 179, 0.3);
+        }
+        .stakeholder-profile.assessed::after {
+            content: '✓';
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            color: var(--success-color);
+            font-weight: bold;
+        }
+        .profile-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .profile-name {
+            font-weight: 600;
+        }
+
+        .assessment-panel {
+            min-height: 350px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .assessment-group { margin: 1rem 0; }
+        .assessment-label { font-weight: 500; margin-bottom: 0.5rem; display: block; }
+        input[type="range"] { width: 100%; }
+        .summary-text {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            font-style: italic;
+            color: var(--text-muted);
+            text-align: center;
+        }
+        
+        .strategy-selection { display: none; margin-top: 2rem; }
+        .step-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .choice-option {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            cursor: pointer;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s ease;
+        }
+        .choice-option:hover {
+            border-color: var(--accent-color);
+            background: rgba(80, 0, 0, 0.3);
+        }
+        .choice-option.selected {
+            border-color: var(--success-color);
+            background: rgba(46, 204, 113, 0.1);
+        }
+
+        .btn {
+            padding: 12px 25px; border: none; border-radius: 10px; cursor: pointer;
+            font-weight: 600; font-size: 14px; transition: all 0.3s ease;
+            width: 100%;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #2ecc71, #27ae60); color: white;
+        }
+        .btn-primary:disabled { background: #555; cursor: not-allowed; }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .results-panel { display: none; }
+        .results-panel.show { display: block; }
+        
+        .feedback-section { background: rgba(255, 255, 255, 0.04); border-radius: 14px; padding: 20px; }
+        .feedback-title { font-size: 16px; font-weight: 600; color: #ffb3b3; margin-bottom: 12px; }
+        .next-step-section { text-align: center; margin-top: 30px; }
+
+        @media (max-width: 900px) {
+            .mapper-container { grid-template-columns: 1fr; }
+            .stakeholder-lineup { flex-direction: row; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header-section">
+            <h1 class="main-title">Leadership Influence Mapper</h1>
+            <p class="main-subtitle">From Analysis to Action</p>
+        </header>
+
+        <div id="main-view">
+            <div id="intro" class="tab-content active">
+                <h2 style="color: #ffb3b3; margin-bottom: 10px; text-align: center;">Welcome!</h2>
+                <p style="text-align: center; color: var(--text-muted); margin-bottom: 20px;">Select a scenario to begin your influence strategy practice.</p>
+                <div class="scenario-selection-grid"></div>
+            </div>
+
+            <div id="scenario" class="tab-content">
+                <!-- Scenario content will be injected here -->
+            </div>
+
+            <div id="results" class="tab-content results-panel">
+                <div class="phase-header" style="text-align:center;">
+                    <h2 class="phase-title">Strategy Debrief</h2>
+                </div>
+                <div class="feedback-section">
+                    <h3 class="feedback-title">Performance Insights</h3>
+                    <div class="feedback-content" id="feedbackContent"></div>
+                </div>
+                <div class="next-step-section">
+                    <button class="btn btn-secondary" id="backToMenuBtn">Back to Scenarios</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const scenarioContainer = document.getElementById('scenario');
+            const introContainer = document.getElementById('intro');
+            const resultsContainer = document.getElementById('results');
+
+            let scores;
+            let userSelections = {};
+            let currentScenario;
+            let activeStakeholderIndex = null;
+
+            const scenarios = [
+                 {
+                    title: "Team Performance Improvement",
+                    situation: "Build team buy-in for new performance standards and coordination processes.",
+                    stakeholders: [
+                        { name: "Key Team Member", influence: 85, relationship: 90, alignment: 50 },
+                        { name: "Peer Leader", influence: 60, relationship: 50, alignment: 80 },
+                        { name: "Your Supervisor", influence: 95, relationship: 90, alignment: 90 }
+                    ],
+                    correctStrategy: "Connect to Values"
+                },
+                {
+                    title: "Resource & Priority Coordination",
+                    situation: "Secure necessary resources and cooperation from multiple departments for your project's success.",
+                    stakeholders: [
+                        { name: "Budget Manager", influence: 90, relationship: 50, alignment: 20 },
+                        { name: "Peer Dept. Head", influence: 85, relationship: 20, alignment: 25 },
+                        { name: "Your Team", influence: 50, relationship: 90, alignment: 95 }
+                    ],
+                    correctStrategy: "Create Reciprocity"
+                },
+                {
+                    title: "Change Implementation",
+                    situation: "Implement a significant change that requires sustained coordination across departments.",
+                    stakeholders: [
+                        { name: "Resistant Manager", influence: 80, relationship: 50, alignment: 15 },
+                        { name: "Supportive Director", influence: 95, relationship: 85, alignment: 90 },
+                        { name: "External Partner", influence: 65, relationship: 50, alignment: 50 }
+                    ],
+                    correctStrategy: "Use Social Proof"
+                }
+            ];
+
+            const strategies = [
+                "Build Expertise", "Strengthen Relationships", "Create Reciprocity", "Use Social Proof", "Connect to Values"
+            ];
+
+            function renderScenario(scenarioId) {
+                currentScenario = scenarios[scenarioId];
+                userSelections = { stakeholders: {}, strategy: null };
+                
+                let stakeholderProfilesHTML = '';
+                currentScenario.stakeholders.forEach((s, i) => {
+                    userSelections.stakeholders[i] = { influence: 50, relationship: 50, alignment: 50, assessed: false };
+                    stakeholderProfilesHTML += `
+                        <div class="stakeholder-profile" data-index="${i}">
+                            <div class="profile-icon">👤</div>
+                            <div class="profile-name">${s.name}</div>
+                        </div>`;
+                });
+
+                let strategyChoicesHTML = strategies.map(s => 
+                    `<div class="choice-option strategy-choice" data-strategy="${s}"><p>${s}</p></div>`
+                ).join('');
+
+                scenarioContainer.innerHTML = `
+                    <div class="phase-header">
+                        <h3 class="phase-title">${currentScenario.title}</h3>
+                        <p class="phase-description">${currentScenario.situation}</p>
+                    </div>
+                    <div class="mapper-container">
+                        <div class="stakeholder-lineup">
+                            <h3 class="sidebar-title" style="text-align:center;">Stakeholders</h3>
+                            ${stakeholderProfilesHTML}
+                        </div>
+                        <div class="assessment-panel">
+                            <div id="step1-assessment">
+                                <h3 class="step-title">Step 1: Assess Your Stakeholders</h3>
+                                <p class="step-instruction">Click on each stakeholder profile to analyze their position.</p>
+                                <div id="assessment-content" style="display:none;">
+                                    <h4 id="assessment-name" style="color:#fff; text-align:center; margin-bottom:1rem;"></h4>
+                                    <div class="assessment-group">
+                                        <label for="influence-slider" class="assessment-label">Influence Level</label>
+                                        <input type="range" id="influence-slider" min="1" max="100" value="50">
+                                    </div>
+                                    <div class="assessment-group">
+                                        <label for="relationship-slider" class="assessment-label">Relationship Quality</label>
+                                        <input type="range" id="relationship-slider" min="1" max="100" value="50">
+                                    </div>
+                                    <div class="assessment-group">
+                                        <label for="alignment-slider" class="assessment-label">Alignment</label>
+                                        <input type="range" id="alignment-slider" min="1" max="100" value="50">
+                                    </div>
+                                    <div id="summary-text" class="summary-text">Move the sliders to see a summary.</div>
+                                </div>
+                            </div>
+                            <div id="step2-strategy" class="strategy-selection" style="display:none;">
+                                <h3 class="step-title">Step 2: Choose Your Influence Strategy</h3>
+                                <p class="step-instruction">Based on your analysis, select the best primary strategy.</p>
+                                ${strategyChoicesHTML}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.querySelectorAll('.stakeholder-profile').forEach(card => {
+                    card.addEventListener('click', () => selectStakeholder(parseInt(card.dataset.index)));
+                });
+            }
+
+            function selectStakeholder(index) {
+                activeStakeholderIndex = index;
+                const data = userSelections.stakeholders[index];
+                
+                document.querySelectorAll('.stakeholder-profile').forEach(p => p.classList.remove('active'));
+                document.querySelector(`.stakeholder-profile[data-index="${index}"]`).classList.add('active');
+
+                document.querySelector('#step1-assessment .step-instruction').style.display = 'none';
+                document.getElementById('assessment-content').style.display = 'block';
+                document.getElementById('assessment-name').textContent = `Assessing: ${currentScenario.stakeholders[index].name}`;
+                
+                const influenceSlider = document.getElementById('influence-slider');
+                const relationshipSlider = document.getElementById('relationship-slider');
+                const alignmentSlider = document.getElementById('alignment-slider');
+
+                influenceSlider.value = data.influence;
+                relationshipSlider.value = data.relationship;
+                alignmentSlider.value = data.alignment;
+
+                const updateAndCheck = () => {
+                    userSelections.stakeholders[index] = {
+                        influence: parseInt(influenceSlider.value),
+                        relationship: parseInt(relationshipSlider.value),
+                        alignment: parseInt(alignmentSlider.value),
+                        assessed: true
+                    };
+                    updateSummaryText();
+                    checkAllAssessed();
+                };
+
+                influenceSlider.oninput = updateAndCheck;
+                relationshipSlider.oninput = updateAndCheck;
+                alignmentSlider.oninput = updateAndCheck;
+                updateSummaryText();
+            }
+
+            function updateSummaryText() {
+                const data = userSelections.stakeholders[activeStakeholderIndex];
+                const influenceText = data.influence > 66 ? "a major player" : data.influence > 33 ? "a moderate voice" : "a minor player";
+                const relationshipText = data.relationship > 66 ? "you have a strong history" : data.relationship > 33 ? "your relationship is neutral" : "you have a weak history";
+                const alignmentText = data.alignment > 66 ? "they are a natural ally" : data.alignment > 33 ? "they are neutral" : "they will likely resist";
+
+                document.getElementById('summary-text').textContent = `This person is ${influenceText}, ${relationshipText}, and ${alignmentText}.`;
+            }
+            
+            function checkAllAssessed() {
+                const card = document.querySelector(`.stakeholder-profile[data-index="${activeStakeholderIndex}"]`);
+                if (card) card.classList.add('assessed');
+
+                const allAssessed = Object.values(userSelections.stakeholders).every(s => s.assessed);
+
+                if (allAssessed) {
+                    document.getElementById('step2-strategy').style.display = 'block';
+                    document.querySelectorAll('.strategy-choice').forEach(btn => btn.addEventListener('click', handleStrategyChoice));
+                }
+            }
+            
+            function handleStrategyChoice(event) {
+                document.querySelectorAll('.strategy-choice').forEach(btn => btn.classList.remove('selected'));
+                event.currentTarget.classList.add('selected');
+                userSelections.strategy = event.currentTarget.dataset.strategy;
+                calculateFinalScore();
+            }
+
+            function calculateFinalScore() {
+                let analysisScore = 0;
+                let totalDiff = 0;
+                
+                currentScenario.stakeholders.forEach((s, i) => {
+                    totalDiff += Math.abs(s.influence - userSelections.stakeholders[i].influence);
+                    totalDiff += Math.abs(s.relationship - userSelections.stakeholders[i].relationship);
+                    totalDiff += Math.abs(s.alignment - userSelections.stakeholders[i].alignment);
+                });
+                analysisScore = Math.max(0, 100 - Math.round((totalDiff / (currentScenario.stakeholders.length * 3 * 99)) * 100));
+
+                let strategyScore = (userSelections.strategy === currentScenario.correctStrategy) ? 100 : 30;
+                
+                scores = {
+                    analysis: analysisScore,
+                    strategy: strategyScore,
+                    outcome: Math.round((analysisScore * 0.7) + (strategyScore * 0.3))
+                };
+
+                setTimeout(showResults, 500);
+            }
+
+            function showResults() {
+                scenarioContainer.classList.remove('active');
+                resultsContainer.classList.add('active');
+
+                let analysisFeedback = scores.analysis > 75 ? "Excellent work mapping the stakeholders. A clear understanding of the landscape is the first step to effective influence." : "There's an opportunity to refine your stakeholder analysis. Misjudging influence or alignment can lead to a misapplied strategy.";
+                let strategyFeedback = scores.strategy > 90 ? "Perfect strategy choice! You correctly identified the most effective way to engage your key stakeholders." : `A reasonable choice, but the most effective strategy here was likely <strong>${currentScenario.correctStrategy}</strong>. Matching your strategy to the stakeholder's context is key.`;
+
+                document.getElementById('feedbackContent').innerHTML = `<p>${analysisFeedback}</p><p style="margin-top:10px;">${strategyFeedback}</p>`;
+            }
+
+            function startScenario(scenarioId) {
+                introContainer.classList.remove('active');
+                resultsContainer.classList.remove('active');
+                scenarioContainer.classList.add('active');
+                renderScenario(scenarioId);
+            }
+            
+            function showIntro() {
+                const grid = introContainer.querySelector('.scenario-selection-grid');
+                grid.innerHTML = '';
+                scenarios.forEach((scenario, index) => {
+                    grid.innerHTML += `<div class="scenario-card" data-scenario-id="${index}"><h3>${scenario.title}</h3></div>`;
+                });
+                 document.querySelectorAll('.scenario-card').forEach(card => {
+                    card.addEventListener('click', (e) => startScenario(parseInt(e.currentTarget.dataset.scenarioId)));
+                });
+            }
+
+            document.getElementById('backToMenuBtn').addEventListener('click', () => {
+                 resultsContainer.classList.remove('active');
+                 introContainer.classList.add('active');
+            });
+            
+            showIntro();
+        });
+    </script>
+</body>
+</html>
